@@ -39,7 +39,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: >-
+            ${{ github.repository == 'f5-sales-demo/xcsh-action' &&
+            ((github.ref == 'refs/heads/main' &&
+              (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) ||
+             (github.event_name == 'pull_request' &&
+              github.event.pull_request.head.repo.full_name == github.repository))
+            && fromJSON('["windows-latest"]')
+            || fromJSON('["macos-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,11 +80,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner:
-          - ubuntu-24.04-arm
-          - macos-latest
-          - macos-15-intel
-          - windows-2025
+        runner: >-
+            ${{ github.repository == 'f5-sales-demo/xcsh-action' &&
+            ((github.ref == 'refs/heads/main' &&
+              (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) ||
+             (github.event_name == 'pull_request' &&
+              github.event.pull_request.head.repo.full_name == github.repository))
+            && fromJSON('["ubuntu-24.04-arm","windows-2025"]')
+            || fromJSON('["ubuntu-24.04-arm","macos-latest","macos-15-intel","windows-2025"]') }}
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -87,3 +97,15 @@ jobs:
         with:
           operation: validate
           files: examples/manifests/http-loadbalancer.yaml
+
+  macos-imac:
+    name: macOS on the iMac
+    if: >-
+      github.repository == 'f5-sales-demo/xcsh-action' &&
+      ((github.ref == 'refs/heads/main' &&
+        (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository))
+    uses: f5-sales-demo/xcsh-action/.github/workflows/macos-imac-ci.yml@0b896c8bb64dc5f5a5af2e85641bdd9f255063a4 # ci/314-imac-workflow-pin
+    permissions:
+      contents: read
