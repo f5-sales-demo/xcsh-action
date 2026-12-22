@@ -106,6 +106,6 @@ jobs:
         (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) ||
        (github.event_name == 'pull_request' &&
         github.event.pull_request.head.repo.full_name == github.repository))
-    uses: f5-sales-demo/xcsh-action/.github/workflows/macos-imac-ci.yml@0b896c8bb64dc5f5a5af2e85641bdd9f255063a4 # ci/314-imac-workflow-pin
+    uses: f5-sales-demo/xcsh-action/.github/workflows/macos-imac-ci.yml@e44aeb9562898e652e069fd6fb39279e3f774173 # Node.js 26.15.1
     permissions:
       contents: read
